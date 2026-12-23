@@ -2,6 +2,10 @@
 
 -export([init/1, do/1, format_error/1]).
 
+-ifdef(TEST).
+-export([find_app_src/1, tool_version_to_arg/1]).
+-endif.
+
 -define(PROVIDER, fly).
 -define(DEPS, []).
 
@@ -241,7 +245,7 @@ get_app_info(State) ->
                 {ok, Name} ->
                     {Name, Dir};
                 error ->
-                    {list_to_atom(filename:basename(Dir)), Dir}
+                    {to_atom(filename:basename(Dir)), Dir}
             end
     end.
 
@@ -253,15 +257,20 @@ get_app_dir(State) ->
     {_, Dir} = get_app_info(State),
     Dir.
 
+-spec find_app_src(file:filename()) -> {ok, atom()} | error.
 find_app_src(Dir) ->
-    SrcDir = filename:join(Dir, "src"),
-    case filelib:wildcard("*.app.src", SrcDir) of
+    case filelib:wildcard("src/*.app.src", Dir) of
         [AppSrc | _] ->
-            BaseName = filename:basename(AppSrc, ".app.src"),
-            {ok, list_to_atom(BaseName)};
+            {ok, to_atom(filename:basename(AppSrc, ".app.src"))};
         [] ->
             error
     end.
+
+-spec to_atom(file:filename_all()) -> atom().
+to_atom(Name) when is_binary(Name) ->
+    binary_to_atom(Name);
+to_atom(Name) ->
+    list_to_atom(Name).
 
 ensure_flyctl() ->
     case os:find_executable("fly") of
@@ -328,14 +337,15 @@ require_cmd(Cmd, Label) ->
 build_args_from_tool_versions(ToolVersions) ->
     case file:read_file(ToolVersions) of
         {ok, Bin} ->
-            Lines = string:split(binary_to_list(Bin), "\n", all),
-            lists:flatmap(fun tool_version_to_arg/1, Lines);
+            Lines = string:lexemes(binary_to_list(Bin), "\n"),
+            [Arg || Line <- Lines, Arg <- tool_version_to_arg(Line)];
         {error, _} ->
             []
     end.
 
+-spec tool_version_to_arg(unicode:chardata()) -> [unicode:chardata()].
 tool_version_to_arg(Line) ->
-    case string:tokens(string:trim(Line), " ") of
+    case string:lexemes(string:trim(Line), " ") of
         ["erlang", Vsn] ->
             [" --build-arg ERLANG_VERSION=", Vsn];
         ["rebar", Vsn] ->
