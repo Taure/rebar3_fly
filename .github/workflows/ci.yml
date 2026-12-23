@@ -22,7 +22,7 @@ jobs:
       enable-audit: true
       audit-provenance: true
       otp-version: '29.2.1'
-      otp-matrix: '["27", "29.2.1"]'
+      otp-matrix: '["28", "29.2.1"]'
       enable-ex-doc: true
       enable-elp-lint: true
       enable-elp-eqwalize: true
