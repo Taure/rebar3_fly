@@ -24,6 +24,9 @@ jobs:
       otp-version: '28'
       otp-matrix: '["27", "28"]'
       enable-ex-doc: true
+      enable-elp-lint: true
+      enable-elp-eqwalize: true
+      elp-eqwalize-scope: 'all'
 
   release:
     needs: ci
