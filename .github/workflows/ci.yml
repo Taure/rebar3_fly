@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ci:
-    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.5.1
+    uses: Taure/erlang-ci/.github/workflows/ci.yml@v2.11.0
     with:
       enable-dependency-submission: true
       enable-summary: true
@@ -20,6 +20,7 @@ jobs:
       enable-sbom: true
       enable-coverage: true
       enable-audit: true
+      audit-provenance: true
       otp-version: '28'
       otp-matrix: '["27", "28"]'
       enable-ex-doc: true
@@ -27,14 +28,14 @@ jobs:
   release:
     needs: ci
     if: ${{ github.event_name == 'push' }}
-    uses: Taure/erlang-ci/.github/workflows/release.yml@v2.5.1
+    uses: Taure/erlang-ci/.github/workflows/release.yml@v2.11.0
     permissions:
       contents: write
 
   hex-publish:
     needs: release
     if: needs.release.outputs.released == 'true'
-    uses: Taure/erlang-ci/.github/workflows/hex-publish.yml@v2.5.1
+    uses: Taure/erlang-ci/.github/workflows/hex-publish.yml@v2.11.0
     permissions:
       contents: read
       id-token: write
